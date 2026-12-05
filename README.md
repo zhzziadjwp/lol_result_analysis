@@ -24,7 +24,7 @@ The original data has 12 rows per game by 10 players and 2 different teams. Sinc
 
 The number of each games has a lot difference across 55 leagues. Data from small leagues are less reliable.
 
-<iframe src="assets/blue-winrate-distribution.html" width="800" height="500" frameborder="0"></iframe>
+<iframe src="assets/blue_winrate-distribution.html" width="800" height="500" frameborder="0"></iframe>
 
 The Blue side with win rate is above 0.5 in most leagues, which means Blue may have an advantage.
 
@@ -34,7 +34,7 @@ The Blue side with win rate is above 0.5 in most leagues, which means Blue may h
 
 The win rate of Blue side is around 0.525 and Red side is 0.475. To determine this gap could happened by chance is using Hypothesis testing.
 
-<iframe src="assets/blue-winrate-by-league.html" width="800" height="500" frameborder="0"></iframe>
+<iframe src="assets/clue-winrate-by-league.html" width="800" height="500" frameborder="0"></iframe>
 
 The win rate of Blue side is different between leagues.
 
