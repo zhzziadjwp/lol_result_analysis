@@ -102,15 +102,17 @@ The baseline has a test accuracy of 0.749 and an F1-score of 0.748.
 ## Final Model
 I add the following features:
 
-- StandardScaler on `golddiffat15` and `xpdiffat15`: these are on large scales, and logistic regression with regularization works better on standardized features.
 - Kill difference at 15 minutes (`killsat15 − opp_killsat15`), created with a FunctionTransformer: the kill lead shows who is winning fights better than raw kill counts.
 - `firstdragon` and `firstherald`: objectives that give a lasting advantage.
-- I tune `C` with GridSearchCV , trying [0.001, 0.01, 0.1, 1, 10, 100]. The best C is 0.01.
+-  Number of early objectives (`firstdragon + firstherald`), created with a FunctionTransformer: taking more early objectives gives a team a bigger advantage.
+- I also add `xpdiffat15`, the XP lead at 15 minutes.
+
+I use a RandomForestClassifier. I tune `max_depth`, `min_samples_split` and `criterion` with GridSearchCV (5-fold). The best values are max_depth = 8, min_samples_split = 200 and criterion = entropy.
 
 | Model | Test accuracy | Test F1-score |
 |---|---|---|
 | Baseline | 0.749 | 0.748 |
-| Final | 0.756 | 0.756 |
+| Final | 0.752 | 0.751 |
 
 ## Fairness Analysis
 I check if my final model works for Blue and Red teams.
@@ -119,7 +121,7 @@ I check if my final model works for Blue and Red teams.
 - Group Y: Red side
 - H0: The model is fair
 - H1: The model is unfair
-- Test statistic: precision(Red) - precision(Blue)
+- Test statistic: precision Red - precision Blue
 - Significance level: 0.05
 
-Blue precision is 0.783 and Red precision is 0.747. After shuffled side 500 times, the p-value is around 0.026, we reject the null.
+Blue precision is 0.784 and Red precision is 0.742. After shuffled side 500 times, the p-value is around 0.004, we reject the null.
