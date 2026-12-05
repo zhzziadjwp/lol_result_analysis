@@ -3,6 +3,10 @@ by Ziyang Hao
 ## Introduction
 I want to determine whether each team's side affects the final result of a game in different leagues, this research is important because it determines whether the competition is fair. There are total 150228 rows and 165 columns of data, I will use 'league', 'result', and 'side' column to support my hypothesis.
 
+- 'side' : Blue or Red
+- 'result' : 1 = win, 0 = loss
+- 'league' : the league of the game
+
 ## Data Cleaning and Exploratory Data Analysis
 The original data has 12 rows per game by 10 players and 2 different teams. Since my question is about which side's team wins, I only keep the team rows. I also keep columns I need: side, result and league. After data cleaning, there are 25038 rows in the data, 1 for win and 0 for loss in result.
 
@@ -57,6 +61,7 @@ The win rates from different League is close to 0.5, but more Blue side is about
 I used permutation test with TVD as the test statistic.
 
 **Does the missingness of 'golddiffat15' depend on 'league'?**
+
 - H0: The distribution of 'league' is the same whether golddiffat15 is missing or not.
 - H1: The distribution of 'league' is different when golddiffat15 is missing vs not missing.
 - TVD = 0.993, p-value = 0, we reject the null.
@@ -66,6 +71,55 @@ I used permutation test with TVD as the test statistic.
 Most rows is from LDL and LPL
 
 **Does the missingness of 'golddiffat15' depend on 'side'?**
+
 - H0: The distribution of 'side' is the same whether 'golddiffat15' is missing or not
 - H1: The distribution of 'side' is different when 'golddiffat15' is missing vs not missing
 - TVD = 0, p-value = 1, we fail to reject the null.
+
+## Hypothesis Testing
+
+- H0: Side does not affect the result. Blue  and Red teams have the same win rate, and any observed difference is due to chance.
+- H1: Side affects the result. Blue and Red teams have different win rates.
+- Test statistic: TVD between the result distributions of Blue and Red teams, which equals |Blue win rate - Red win rate|.
+- Significance level: 0.05
+  
+I use permutation test shuffled side columns 1000 times. I computed the TVD between Blue and Red win rates for each time. The p-value is the proportion of shuffled TVDs that are greater than or equal to the observed TVD.
+The observed TVD is 0.0496 and the p-value is about 0, so we reject the null hypothesis. The data suggest side is associated with the result of a game, with Blue side teams winning more often. This does not prove side causes winning.
+
+## Framing a Prediction Problem
+I want to predict whether a team wins results using data at 15 minutes into the game. This is a binary classification problem.
+I use accuracy as the metric, because every game has one winner and one loser, so wins and losses are balanced.
+I only use information known at 15 minutes: side, gold difference, XP difference, kills, first dragon and first herald.
+
+## Baseline Model
+My baseline model is a logistic regression with two features:
+
+- `side` (nominal): one-hot encoded with OneHotEncoder(drop='first')
+- `golddiffat15` (quantitative)
+
+The baseline has a test accuracy of 0.749 and an F1-score of 0.748. 
+
+## Final Model
+I add the following features:
+
+- StandardScaler on `golddiffat15` and `xpdiffat15`: these are on large scales, and logistic regression with regularization works better on standardized features.
+- Kill difference at 15 minutes (`killsat15 − opp_killsat15`), created with a FunctionTransformer: the kill lead shows who is winning fights better than raw kill counts.
+- `firstdragon` and `firstherald`: objectives that give a lasting advantage.
+- I tune `C` with GridSearchCV , trying [0.001, 0.01, 0.1, 1, 10, 100]. The best C is 0.01.
+
+| Model | Test accuracy | Test F1-score |
+|---|---|---|
+| Baseline | 0.749 | 0.748 |
+| Final | 0.756 | 0.756 |
+
+## Fairness Analysis
+I check if my final model works for Blue and Red teams.
+
+- Group X: Blue side
+- Group Y: Red side
+- H0: The model is fair
+- H1: The model is unfair
+- Test statistic: precision(Red) - precision(Blue)
+- Significance level: 0.05
+
+Blue precision is 0.783 and Red precision is 0.747. After shuffled side 500 times, the p-value is around 0.026, we reject the null.
