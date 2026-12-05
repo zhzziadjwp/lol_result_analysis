@@ -104,7 +104,6 @@ I add the following features:
 
 - Kill difference at 15 minutes (`killsat15 − opp_killsat15`), created with a FunctionTransformer: the kill lead shows who is winning fights better than raw kill counts.
 - `firstdragon` and `firstherald`: objectives that give a lasting advantage.
--  Number of early objectives (`firstdragon + firstherald`), created with a FunctionTransformer: taking more early objectives gives a team a bigger advantage.
 - I also add `xpdiffat15`, the XP lead at 15 minutes.
 
 I use a RandomForestClassifier. I tune `max_depth`, `min_samples_split` and `criterion` with GridSearchCV (5-fold). The best values are max_depth = 8, min_samples_split = 200 and criterion = entropy.
